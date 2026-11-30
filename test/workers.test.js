@@ -96,6 +96,32 @@ test('init with workers', { skip: !hasWorkerSupport }, (t, done) => {
   })
 })
 
+test('buffer body works with workers', { skip: !hasWorkerSupport }, (t, done) => {
+  const expectedBody = 'buffer body'
+  let receivedBody = ''
+  const server = http.createServer((req, res) => {
+    req.on('data', (chunk) => { receivedBody += chunk })
+    req.on('end', () => { res.end('OK') })
+  })
+  server.listen(0)
+  server.unref()
+
+  initJob({
+    url: 'http://localhost:' + server.address().port,
+    connections: 1,
+    amount: 1,
+    workers: 1,
+    method: 'POST',
+    body: Buffer.from(expectedBody)
+  }, function (err, result) {
+    t.assert.ifError(err)
+    t.assert.strictEqual(result.errors, 0, 'no errors')
+    t.assert.strictEqual(receivedBody, expectedBody, 'buffer body was sent')
+
+    done()
+  })
+})
+
 test('setupRequest and onResponse work with workers', { skip: !hasWorkerSupport }, (t, done) => {
   const server = http.createServer((req, res) => {
     // it's not easy to assert things within setupRequest and onResponse
