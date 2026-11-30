@@ -162,6 +162,31 @@ test('parse argument not correctly formatted header', (t) => {
   }, /An HTTP header was not correctly formatted/)
 })
 
+test('parse argument with brackets in url query', (t) => {
+  t.plan(2, { wait: true })
+
+  const args = Autocannon.parseArguments([
+    '-d', '1',
+    'http://localhost/foo?id=[1]'
+  ])
+
+  t.assert.strictEqual(args.url, 'http://localhost/foo?id=[1]')
+  t.assert.strictEqual(args.duration, 1)
+})
+
+test('parse argument with brackets in body', (t) => {
+  t.plan(2, { wait: true })
+
+  const args = Autocannon.parseArguments([
+    '-m', 'POST',
+    '-b', '[1,2]',
+    'http://localhost/foo/bar'
+  ])
+
+  t.assert.strictEqual(args.url, 'http://localhost/foo/bar')
+  t.assert.strictEqual(args.body, '[1,2]')
+})
+
 test('parse argument with multiple url', (t) => {
   t.plan(2, { wait: true })
   const args = Autocannon.parseArguments([
