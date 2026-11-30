@@ -103,15 +103,43 @@ const defaults = {
   verbose: true
 }
 
+const kOpenBracket = '\u0000autocannonOpenBracket\u0000'
+const kCloseBracket = '\u0000autocannonCloseBracket\u0000'
+
+function protectSubargBrackets (args) {
+  return args.map(arg => {
+    if (arg === '[' || arg === ']') return arg
+    return String(arg).replace(/\[/g, kOpenBracket).replace(/\]/g, kCloseBracket)
+  })
+}
+
+function restoreSubargBrackets (value) {
+  if (typeof value === 'string') {
+    return value.split(kOpenBracket).join('[').split(kCloseBracket).join(']')
+  }
+
+  if (Array.isArray(value)) {
+    return value.map(restoreSubargBrackets)
+  }
+
+  if (value && typeof value === 'object' && !Buffer.isBuffer(value)) {
+    for (const key of Object.keys(value)) {
+      value[key] = restoreSubargBrackets(value[key])
+    }
+  }
+
+  return value
+}
+
 function parseArguments (argvs) {
-  let argv = subarg(argvs, {
+  let argv = subarg(protectSubargBrackets(argvs), {
     boolean: ['json', 'n', 'help', 'renderLatencyTable', 'renderProgressBar', 'renderStatusCodes', 'forever', 'idReplacement', 'excludeErrorStats', 'onPort', 'debug', 'ignoreCoordinatedOmission', 'verbose'],
     alias,
     default: defaults,
     '--': true
   })
   // subarg does not convert aliases in sub arguments
-  argv = generateSubArgAliases(argv)
+  argv = restoreSubargBrackets(generateSubArgAliases(argv))
 
   argv.url = argv._.length > 1 ? argv._ : argv._[0]
 
