@@ -295,6 +295,14 @@ function start (argv) {
       })
     })
 
+    // A command that cannot be started (ENOENT, EACCES) emits 'error' on the
+    // child: report it and clean up the channel socket instead of crashing
+    // with an unhandled 'error' event.
+    proc.on('error', (err) => {
+      console.error(`Failed to start "${argv.spawn[0]}": ${err.message}`)
+      server.close(() => process.exit(1))
+    })
+
     // Do not leave the spawned server running if we are terminated:
     // it would keep our inherited stdio open.
     process.once('SIGTERM', () => {

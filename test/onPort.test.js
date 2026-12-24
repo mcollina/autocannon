@@ -120,3 +120,25 @@ async function waitForExit (child) {
   await once(child, 'exit')
   clearTimeout(timer)
 }
+
+test('--on-port reports a spawn command that cannot start instead of crashing', { skip: !hasAsyncHooks(), timeout: 30000 }, async (t) => {
+  const child = spawn(process.execPath, [
+    path.join(__dirname, '..'),
+    '-d', '1',
+    '--on-port', '/',
+    '--', 'autocannon-no-such-command'
+  ], {
+    cwd: __dirname,
+    env: process.env,
+    stdio: ['ignore', 'pipe', 'pipe']
+  })
+  t.after(() => waitForExit(child))
+
+  let stderr = ''
+  child.stderr.on('data', (chunk) => { stderr += chunk })
+  const [code] = await once(child, 'close')
+
+  t.assert.strictEqual(code, 1)
+  t.assert.match(stderr, /Failed to start "autocannon-no-such-command"/)
+  t.assert.doesNotMatch(stderr, /Unhandled 'error' event/)
+})

@@ -114,7 +114,7 @@ test('start should console an error when --on-port is used without async hooks',
   const Autocannon = proxyquire('../../autocannon', {
     'has-async-hooks': () => false,
     child_process: {
-      spawn: () => {}
+      spawn: () => ({ on: () => {} })
     },
     './lib/init': () => {},
     net: {
@@ -156,7 +156,7 @@ test('When there is a port, createChannel should try to unlink the socketPath', 
   const Autocannon = proxyquire('../../autocannon', {
     'has-async-hooks': () => true,
     child_process: {
-      spawn: () => {}
+      spawn: () => ({ on: () => {} })
     },
     './lib/init': () => {},
     net: {
@@ -186,7 +186,7 @@ test('createChannel should try to unlink the socketPath', (t) => {
   const Autocannon = proxyquire('../../autocannon', {
     'has-async-hooks': () => true,
     child_process: {
-      spawn: () => {}
+      spawn: () => ({ on: () => {} })
     },
     './lib/init': () => {},
     net: {
